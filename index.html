@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0EA5E9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="سهل وبسيط — منصة التأسيس والمتابعة اليومية للأبطال" />
+  <title>سهل وبسيط | تأسيس ومتابعة خطوة بخطوة</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body class="pb-mobile-nav flex flex-col min-h-screen">
+
+  <!-- ================= HEADER ================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-sky-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-right cursor-pointer">
+        <div id="brandLogoSlot"></div>
+        <div class="leading-tight">
+          <span id="brandTitleEl" class="block font-black text-slate-900 text-lg">سهل وبسيط</span>
+          <span id="brandSloganEl" class="block text-[11px] font-bold brand-text">تأسيس ومتابعة خطوة بخطوة</span>
+        </div>
+      </button>
+
+      <!-- Desktop Buttons (on mobile these live cleanly in the bottom nav bar) -->
+      <div class="hidden md:flex items-center gap-2">
+        <button type="button" onclick="triggerAppInstall()" class="pwa-install-btn hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-sm font-extrabold transition">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span>تثبيت التطبيق</span>
+        </button>
+        <button id="headerBoardBtn" onclick="openBoard()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-sm font-extrabold transition">
+          <i class="fa-solid fa-palette"></i>
+          <span>السبورة</span>
+        </button>
+
+        <button id="headerRegisterBtn" onclick="openStudentModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl brand-bg-secondary hover:opacity-95 text-white text-sm font-extrabold shadow-sm transition">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>تسجيل طفل</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= VIEW 1: HOME ================= -->
+  <main id="homeView" class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 space-y-6">
+    <!-- Hero Banner -->
+    <section class="brand-gradient rounded-3xl p-5 sm:p-8 text-white shadow-lg relative overflow-hidden">
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm text-[11px] sm:text-xs font-extrabold px-3 py-1 rounded-full mb-2.5">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+            <span id="syncStatusText">جاهز ومربوط بلوحة التحكم</span>
+          </div>
+          <h1 id="heroTitleEl" class="text-xl sm:text-3xl font-black leading-snug mb-1.5">أهلاً بكم في منصة «سهل وبسيط» 🌟</h1>
+          <p id="heroDescEl" class="text-white/90 text-xs sm:text-base leading-relaxed"></p>
+        </div>
+        <div class="flex sm:flex-col gap-2 shrink-0">
+          <button id="heroRegisterBtn" onclick="openStudentModal()" class="flex-1 sm:flex-none bg-white text-slate-900 hover:bg-slate-50 font-black text-xs sm:text-sm px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl shadow-md transition inline-flex items-center justify-center gap-2">
+            <i class="fa-solid fa-plus-circle brand-text"></i>
+            سجّلي طفلك
+          </button>
+          <button id="heroBoardBtn" onclick="openBoard()" class="flex-1 sm:flex-none bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-2xl transition inline-flex items-center justify-center gap-2">
+            <i class="fa-solid fa-chalkboard"></i>
+            السبورة
+          </button>
+          <button type="button" onclick="triggerAppInstall()" class="pwa-install-btn hidden flex-1 sm:flex-none bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-2xl shadow-md transition inline-flex items-center justify-center gap-2">
+            <i class="fa-solid fa-download"></i>
+            تثبيت التطبيق 📲
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weekly Mom Tip -->
+    <section id="weeklyTipSection" class="bg-gradient-to-l from-amber-50 to-rose-50 border border-amber-200/80 rounded-3xl p-4 sm:p-5 flex items-start gap-3 shadow-sm">
+      <div class="w-10 h-10 rounded-2xl bg-amber-400/20 text-amber-600 flex items-center justify-center text-lg shrink-0">
+        <i class="fa-solid fa-lightbulb"></i>
+      </div>
+      <div>
+        <h2 id="weeklyTipTitleEl" class="font-black text-slate-900 text-sm sm:text-base mb-0.5">💡 نصيحة الأسبوع للأمهات</h2>
+        <p id="weeklyTipTextEl" class="text-xs sm:text-sm text-slate-700 font-semibold leading-relaxed"></p>
+      </div>
+    </section>
+
+    <!-- Kids Profiles Grid -->
+    <section>
+      <div class="flex items-center justify-between mb-3.5">
+        <div>
+          <h2 id="kidsSectionTitle" class="text-lg sm:text-2xl font-black text-slate-900">أبطال سهل وبسيط 👧👦</h2>
+          <p class="text-xs text-slate-500 font-semibold">اختاري صورة البطل للدخول على صفحته الكاملة</p>
+        </div>
+        <span id="kidsCountBadge" class="bg-sky-100 text-sky-800 text-xs font-black px-3 py-1 rounded-full shrink-0">0 أبطال</span>
+      </div>
+      <div id="kidsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- Honor Board -->
+    <section id="honorBoardSection" class="bg-white rounded-3xl border border-amber-200/80 p-4 sm:p-6 shadow-sm">
+      <div class="flex items-center gap-2.5 mb-3.5">
+        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <div>
+          <h2 class="text-base sm:text-xl font-black text-slate-900">لوحة شرف النجوم 🏆</h2>
+          <p class="text-xs text-slate-500 font-semibold">كل واجب ومشاركة في الحصة بتزوّد نجوم البطل!</p>
+        </div>
+      </div>
+      <div id="honorBoard" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+    </section>
+  </main>
+
+  <!-- ================= VIEW 2: CHILD PROFILE ================= -->
+  <main id="profileView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 pt-4 space-y-5">
+    <!-- Clean Back Bar (No duplicate Whiteboard, No public Edit button!) -->
+    <div class="flex items-center justify-between gap-3">
+      <button onclick="goHome()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-extrabold shadow-sm transition">
+        <i class="fa-solid fa-arrow-right"></i> كل الأبطال
+      </button>
+    </div>
+
+    <section id="profileHeaderCard" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm"></section>
+    <section id="nextSessionCard" class="rounded-2xl p-4 sm:p-5 border shadow-sm"></section>
+
+    <!-- 5 Clean Mobile-Friendly Profile Tabs -->
+    <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+      <button class="tab-btn active px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5" data-ptab="lessons" onclick="switchProfileTab('lessons')">
+        <i class="fa-solid fa-book-open"></i> الدروس
+      </button>
+      <button class="tab-btn px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5" data-ptab="homeworks" onclick="switchProfileTab('homeworks')">
+        <i class="fa-solid fa-clipboard-check"></i> الواجبات
+        <span id="profilePendingHwBadge" class="hidden bg-amber-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button class="tab-btn px-3 py-2.5 rounded-2xl border border-purple-200 bg-purple-50/50 text-purple-900 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5" data-ptab="games" onclick="switchProfileTab('games')">
+        <i class="fa-solid fa-gamepad"></i> الألعاب
+        <span id="profileGamesBadge" class="hidden bg-purple-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button class="tab-btn px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5" data-ptab="resources" onclick="switchProfileTab('resources')">
+        <i class="fa-solid fa-folder-open"></i> الملازم
+        <span id="profileResourcesBadge" class="hidden bg-sky-100 text-sky-800 text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+      <button class="tab-btn col-span-2 sm:col-span-1 px-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5" data-ptab="notifications" onclick="switchProfileTab('notifications')">
+        <i class="fa-solid fa-bell"></i> الإشعارات
+        <span id="profileUnreadNotifBadge" class="hidden bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
+      </button>
+    </div>
+
+    <!-- Tab 1: Lessons -->
+    <section id="ptab-lessons" class="space-y-4">
+      <div id="profileSubjectFilters" class="flex gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+      <div id="profileLessonsList" class="space-y-3"></div>
+    </section>
+
+    <!-- Tab 2: Homeworks -->
+    <section id="ptab-homeworks" class="hidden space-y-4">
+      <div id="profileHomeworksList" class="space-y-4"></div>
+    </section>
+
+    <!-- Tab Games: Interactive Playground & Tracing Challenges -->
+    <section id="ptab-games" class="hidden space-y-4">
+      <div id="profileGamesList" class="space-y-3.5"></div>
+    </section>
+
+    <!-- Tab 3: Resources (الملازم والورق والفيديوهات) -->
+    <section id="ptab-resources" class="hidden space-y-4">
+      <div id="profileResFilters" class="flex gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+      <div id="profileResourcesList" class="space-y-4"></div>
+    </section>
+
+    <!-- Tab 4: Notifications -->
+    <section id="ptab-notifications" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-sm text-slate-800">صندوق إشعارات المعلمة</h3>
+        <button onclick="markAllNotifsRead()" class="text-xs font-extrabold brand-text hover:underline">تحديد الكل كمقروء ✓</button>
+      </div>
+      <div id="profileNotifsList" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="max-w-5xl w-full mx-auto px-4 mt-10 pt-5 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-bold">
+    <div id="footerCopyEl">© 2026 سهل وبسيط</div>
+    <div class="flex items-center gap-3">
+      <div id="footerSocialLinks" class="flex items-center gap-2"></div>
+      <a id="footerAdminLink" href="admin.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+        <i class="fa-solid fa-lock text-[10px]"></i> إدارة المنصة
+      </a>
+    </div>
+  </footer>
+
+  <!-- ================= MOBILE BOTTOM NAVIGATION BAR ================= -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_15px_rgba(0,0,0,0.06)] px-2 py-2 flex items-center justify-around">
+    <button id="mobHomeBtn" onclick="goHome()" class="mobile-nav-item active flex flex-col items-center gap-0.5 text-slate-500 text-[11px] font-extrabold px-3 py-1">
+      <i class="fa-solid fa-house text-lg"></i>
+      <span>الأبطال</span>
+    </button>
+    <button id="mobBoardBtn" onclick="openBoard()" class="mobile-nav-item flex flex-col items-center gap-0.5 text-slate-500 text-[11px] font-extrabold px-3 py-1">
+      <i class="fa-solid fa-palette text-lg text-amber-500"></i>
+      <span>السبورة</span>
+    </button>
+    <button id="mobRegisterBtn" onclick="openStudentModal()" class="mobile-nav-item flex flex-col items-center gap-0.5 text-slate-500 text-[11px] font-extrabold px-3 py-1">
+      <i class="fa-solid fa-user-plus text-lg text-emerald-600"></i>
+      <span>تسجيل طفل</span>
+    </button>
+    <a id="mobAdminLink" href="admin.html" class="mobile-nav-item flex flex-col items-center gap-0.5 text-slate-500 text-[11px] font-extrabold px-3 py-1">
+      <i class="fa-solid fa-crown text-lg text-slate-700"></i>
+      <span>المعلمة</span>
+    </a>
+  </nav>
+
+  <!-- ================= MODAL: REGISTER NEW CHILD ================= -->
+  <div id="studentModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full sm:max-w-md max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl relative">
+      <button onclick="closeModal('studentModal')" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center font-black">✕</button>
+      <h2 class="text-xl font-black text-slate-900 mb-1">تسجيل بطل جديد 🌟</h2>
+      <p class="text-xs text-slate-500 mb-4">اكتبي بيانات الطفل الأساسية والمواد اللي بياخدها عشان صفحته تتظبط عليها تلقائياً.</p>
+
+      <form id="studentForm" onsubmit="handleSaveStudent(event)" class="space-y-4">
+        <div class="flex flex-col items-center gap-2">
+          <div id="studentPhotoPreviewWrap" class="w-20 h-20 rounded-full bg-sky-100 border-4 border-sky-200 overflow-hidden flex items-center justify-center text-sky-600 text-2xl font-black">
+            <i class="fa-solid fa-child-reaching"></i>
+          </div>
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-extrabold border border-sky-200 transition">
+            <i class="fa-solid fa-camera"></i> اختاري صورة الطفل (اختياري)
+            <input type="file" id="studentPhotoInput" accept="image/*" class="hidden" onchange="handleStudentPhotoPick(event)" />
+          </label>
+          <input type="hidden" id="studentPhotoData" value="" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم البطل *</label>
+            <input type="text" id="stName" required placeholder="مثال: نيرين / محمد" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">السن *</label>
+            <input type="number" id="stAge" required min="2" max="15" placeholder="5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-sky-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم الأم / ولي الأمر *</label>
+            <input type="text" id="stMomName" required placeholder="مثال: ماما سارة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">رقم واتساب الأم (سري للمعلمة فقط)</label>
+            <input type="tel" id="stMomPhone" placeholder="010xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-sky-500" />
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+          <label class="block text-xs font-extrabold text-slate-800 mb-2">المواد اللي البطل بياخدها *</label>
+          <div id="studentSubjectsContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <button type="submit" class="w-full brand-bg-secondary hover:opacity-95 text-white font-black py-3.5 rounded-2xl shadow-md transition">
+          💾 حفظ بيانات البطل
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: SUBMIT HOMEWORK PHOTO ================= -->
+  <div id="submitHwModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full sm:max-w-md max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl relative">
+      <button onclick="closeModal('submitHwModal')" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 flex items-center justify-center font-black">✕</button>
+      <h2 class="text-xl font-black text-slate-900 mb-1">📤 تسليم الواجب</h2>
+      <p id="submitHwSubtitle" class="text-xs text-slate-500 mb-4"></p>
+
+      <form onsubmit="handleConfirmSubmitHw(event)" class="space-y-4">
+        <input type="hidden" id="submitHwId" value="" />
+        <input type="hidden" id="submitHwPhotoData" value="" />
+
+        <div class="border-2 border-dashed border-sky-300 bg-sky-50/50 rounded-2xl p-5 text-center">
+          <div id="hwPhotoPreviewBox" class="hidden mb-3">
+            <img id="hwPhotoPreviewImg" src="" alt="صورة الواجب" class="max-h-56 mx-auto rounded-xl shadow-sm border border-slate-200" />
+          </div>
+          <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-3 rounded-xl brand-bg text-white text-sm font-extrabold shadow-sm transition">
+            <i class="fa-solid fa-camera"></i> صوّري أو اختاري صورة الكراسة
+            <input type="file" id="hwPhotoInput" accept="image/*" class="hidden" onchange="handleHwPhotoPick(event)" />
+          </label>
+          <p class="text-[11px] text-slate-500 mt-2">بيتم ضغط الصورة تلقائياً عشان تترفع بسرعة من الموبايل ⚡</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">ملاحظة للمعلمة (اختياري)</label>
+          <textarea id="submitHwNote" rows="2" placeholder="مثال: نيرين كتبته لوحدها وكانت مبسوطة جداً!" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-sky-500"></textarea>
+        </div>
+
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-2xl shadow-md transition">
+          ✅ إرسال الواجب للمراجعة
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CHILD PRIVACY PIN ================= -->
+  <div id="childPinModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative text-center space-y-4">
+      <button type="button" onclick="closeModal('childPinModal')" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-black">✕</button>
+      <div class="w-14 h-14 rounded-2xl brand-gradient text-white flex items-center justify-center text-2xl mx-auto shadow-md">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <div>
+        <h2 id="childPinModalTitle" class="text-lg font-black text-slate-900">صفحة محمية بكود سري 🔒</h2>
+        <p id="childPinModalHint" class="text-xs text-slate-500 font-bold mt-1">دخّلي الكود السري الخاص بالبطل (من المعلمة) للدخول.</p>
+      </div>
+      <form onsubmit="handleVerifyChildPin(event)" class="space-y-3">
+        <input type="hidden" id="pendingPinStudentId" value="" />
+        <input type="password" id="childPinInput" inputmode="numeric" required placeholder="****" class="w-full text-center tracking-widest text-2xl font-black px-4 py-3 rounded-2xl border border-slate-300 focus:border-sky-500 outline-none" />
+        <button type="submit" class="w-full brand-gradient text-white font-black py-3 rounded-2xl shadow-md transition">
+          فتح صفحة البطل ✨
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modular Scripts -->
+  <script src="js/db.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

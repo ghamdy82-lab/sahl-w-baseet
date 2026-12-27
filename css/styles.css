@@ -1,0 +1,212 @@
+/* ==========================================================================
+   سهل وبسيط — التنسيقات الأساسية (متوافقة تماماً مع الموبايل Mobile-First)
+   ========================================================================== */
+:root {
+  --brand-primary: #0EA5E9;
+  --brand-secondary: #10B981;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background-color: #FFFDF7;
+  color: #1E293B;
+  min-height: 100vh;
+}
+
+.brand-gradient {
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+}
+
+.brand-bg {
+  background-color: var(--brand-primary);
+}
+
+.brand-bg-secondary {
+  background-color: var(--brand-secondary);
+}
+
+.brand-text {
+  color: var(--brand-primary);
+}
+
+.brand-border {
+  border-color: var(--brand-primary);
+}
+
+.kid-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kid-card:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .kid-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+  }
+}
+
+.tab-btn.active {
+  background-color: var(--brand-primary);
+  color: #ffffff;
+  border-color: var(--brand-primary);
+  box-shadow: 0 6px 14px rgba(14, 165, 233, 0.22);
+}
+
+.admin-nav-btn.active {
+  background-color: #0F172A;
+  color: #ffffff;
+  border-color: #0F172A;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+}
+
+.mobile-nav-item.active {
+  color: var(--brand-primary);
+}
+
+.pill-check input:checked + span {
+  background-color: var(--brand-primary);
+  color: #ffffff;
+  border-color: var(--brand-primary);
+}
+
+/* Toggle Switch */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 26px;
+  flex-shrink: 0;
+}
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #CBD5E1;
+  transition: 0.25s;
+  border-radius: 999px;
+}
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  right: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.25s;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.toggle-switch input:checked + .toggle-slider {
+  background-color: var(--brand-secondary);
+}
+.toggle-switch input:checked + .toggle-slider:before {
+  transform: translateX(-20px);
+}
+
+/* Responsive 16:9 YouTube Video Container */
+.video-embed-box {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #0F172A;
+}
+.video-embed-box iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Whiteboard Backgrounds */
+.arabic-bg {
+  background: repeating-linear-gradient(#ffffff, #ffffff 39px, #94a3b8 40px);
+}
+.english-bg {
+  background: repeating-linear-gradient(#ffffff, #ffffff 19px, #f87171 20px, #ffffff 21px, #ffffff 39px, #38bdf8 40px);
+}
+.math-bg {
+  background-color: #ffffff;
+  background-image: linear-gradient(#cbd5e1 1px, transparent 1px), linear-gradient(90deg, #cbd5e1 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.white-bg {
+  background: #ffffff;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe padding for fixed mobile bottom nav */
+.pb-mobile-nav {
+  padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .pb-mobile-nav {
+    padding-bottom: 2.5rem;
+  }
+}
+
+/* ==========================================================================
+   ملعب الأبطال — أنيميشن الألعاب والسبورة المنقّطة والاحتفالية
+   ========================================================================== */
+@keyframes swbPop {
+  0% { transform: scale(0.88); opacity: 0.4; }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes swbShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+@keyframes swbConfettiFall {
+  0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(540deg) scale(0.75); opacity: 0; }
+}
+.swb-pop {
+  animation: swbPop 0.32s ease-out;
+}
+.swb-shake {
+  animation: swbShake 0.36s ease-in-out;
+}
+.swb-confetti-piece {
+  position: fixed;
+  top: -24px;
+  z-index: 9999;
+  pointer-events: none;
+  font-size: 1.65rem;
+  animation: swbConfettiFall 2.1s ease-in forwards;
+}
+.game-choice-btn {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+.game-choice-btn:active {
+  transform: scale(0.95);
+}

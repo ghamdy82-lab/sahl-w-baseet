@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /settings/{docId} {
+      allow read, write: if docId == 'main';
+    }
+    match /students/{docId} {
+      allow read, write: if true;
+    }
+    match /lessons/{docId} {
+      allow read, write: if true;
+    }
+    match /homeworks/{docId} {
+      allow read, write: if true;
+    }
+    match /resources/{docId} {
+      allow read, write: if true;
+    }
+    match /notifications/{docId} {
+      allow read, write: if true;
+    }
+    match /lessonFiles/{docId} {
+      allow read, write: if true;
+    }
+    match /challenges/{docId} {
+      allow read, write: if true;
+    }
+  }
+}

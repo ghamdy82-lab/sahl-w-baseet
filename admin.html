@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>لوحة التحكم | سهل وبسيط</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-slate-50 pb-mobile-nav">
+
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div id="adminLoginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-xl w-full max-w-sm p-7 text-center space-y-5">
+      <div class="w-16 h-16 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center text-3xl mx-auto shadow-lg">
+        <i class="fa-solid fa-crown"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-black text-slate-900">لوحة تحكم المعلمة</h1>
+        <p class="text-xs text-slate-500 font-bold mt-1">دخّلي الرقم السري للإدارة (الافتراضي: 1234)</p>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+        <input type="password" id="adminPinInput" inputmode="numeric" required placeholder="****" class="w-full text-center tracking-widest text-2xl font-black px-4 py-3 rounded-2xl border border-slate-300 focus:border-slate-900 outline-none" />
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-black py-3.5 rounded-2xl shadow-md transition">
+          دخول لوحة التحكم
+        </button>
+      </form>
+      <button type="button" id="demoQuickLoginBtn" onclick="quickDemoAdminLogin()" class="hidden w-full bg-gradient-to-l from-indigo-600 to-purple-600 hover:opacity-95 text-white font-black py-3 rounded-2xl shadow-md text-xs sm:text-sm transition">
+        ✨ دخول سريع للعرض التجريبي (Demo)
+      </button>
+      <a id="adminLoginBackLink" href="index.html" class="inline-block text-xs font-extrabold text-sky-600 hover:underline">
+        <i class="fa-solid fa-arrow-right ml-1"></i> الرجوع لصفحة الأبطال
+      </a>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN SHELL ================= -->
+  <div id="adminShell" class="hidden">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-md">
+      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="adminBrandLogo" class="shrink-0"></div>
+          <div class="leading-tight truncate">
+            <span id="adminBrandTitle" class="block font-black text-sm sm:text-lg truncate">لوحة تحكم سهل وبسيط</span>
+            <span id="adminTeacherWelcome" class="block text-[11px] text-slate-300 font-semibold truncate">أهلاً يا ميس غادة</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button onclick="openBoard()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black transition" title="السبورة">
+            <i class="fa-solid fa-palette"></i>
+            <span class="hidden sm:inline mr-1">السبورة</span>
+          </button>
+          <a id="adminHeaderSiteLink" href="index.html" target="_blank" class="px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold transition" title="معاينة المنصة">
+            <i class="fa-solid fa-eye"></i>
+            <span class="hidden sm:inline mr-1">المنصة</span>
+          </a>
+          <button onclick="logoutAdmin()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-extrabold transition">
+            خروج
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+      <!-- Quick Stats -->
+      <div id="adminStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+      <!-- Scrollable Navigation Pills (Works great on both mobile & desktop) -->
+      <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap">
+        <button class="admin-nav-btn active shrink-0 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition inline-flex items-center gap-1.5" data-tab="review" onclick="switchAdminTab('review')">
+          <i class="fa-solid fa-check-double"></i> الواجبات
+          <span id="reviewTabBadge" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button class="admin-nav-btn shrink-0 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition" data-tab="lessons" onclick="switchAdminTab('lessons')">
+          <i class="fa-solid fa-book-medical ml-1"></i> الحصص
+        </button>
+        <button class="admin-nav-btn shrink-0 px-3.5 py-2.5 rounded-2xl border border-purple-200 bg-purple-50/60 text-purple-900 text-xs sm:text-sm font-extrabold transition" data-tab="games" onclick="switchAdminTab('games')">
+          <i class="fa-solid fa-gamepad ml-1"></i> الألعاب والسبورة
+        </button>
+        <button class="admin-nav-btn shrink-0 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition" data-tab="resources" onclick="switchAdminTab('resources')">
+          <i class="fa-solid fa-folder-plus ml-1"></i> الملازم والفيديوهات
+        </button>
+        <button class="admin-nav-btn shrink-0 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition" data-tab="notify" onclick="switchAdminTab('notify')">
+          <i class="fa-solid fa-bullhorn ml-1"></i> الإشعارات والمواعيد
+        </button>
+        <button class="admin-nav-btn shrink-0 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition" data-tab="students" onclick="switchAdminTab('students')">
+          <i class="fa-solid fa-users ml-1"></i> الأبطال
+        </button>
+        <button class="admin-nav-btn shrink-0 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition" data-tab="branding" onclick="switchAdminTab('branding')">
+          <i class="fa-solid fa-paintbrush ml-1"></i> الهوية واللوجو
+        </button>
+        <button class="admin-nav-btn shrink-0 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-extrabold transition" data-tab="system" onclick="switchAdminTab('system')">
+          <i class="fa-solid fa-sliders ml-1"></i> المواد والأمان
+        </button>
+      </div>
+
+      <!-- ================= TAB 1: REVIEW HOMEWORKS ================= -->
+      <section id="tab-review" class="space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <h2 class="text-base sm:text-lg font-black text-slate-900 mb-1">📥 واجبات مسلّمة بانتظار المراجعة</h2>
+          <p class="text-xs text-slate-500 mb-4">اضغطي على الصورة لتكبيرها، ولو كله صح اضغطي «تم ✅» في ثانية!</p>
+          <div id="reviewWaNudgeBox" class="hidden mb-4 bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <span id="reviewWaNudgeText" class="text-xs font-extrabold text-emerald-900">✅ تم التصحيح! تحبي تبعتي النتيجة للأم على واتساب؟</span>
+            <div id="reviewWaNudgeButtons" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div id="adminSubmittedHwList" class="space-y-4"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <h2 class="text-base sm:text-lg font-black text-slate-900 mb-1">⏳ واجبات لسه ما اتسلّمتش</h2>
+          <p class="text-xs text-slate-500 mb-4">ابعتي تذكير فوري للأم بضغطة زر.</p>
+          <div id="adminPendingHwList" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <h2 class="text-base font-black text-slate-800 mb-3">✅ أرشيف الواجبات المصححة</h2>
+          <div id="adminReviewedHwList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: LESSONS ================= -->
+      <section id="tab-lessons" class="hidden space-y-5">
+        <div id="adminLessonFormCard" class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+          <!-- Edit Mode Banner (Hidden when creating new lesson) -->
+          <div id="editLessonBanner" class="hidden mb-4 bg-amber-50 border border-amber-300 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-black text-amber-950 flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square text-amber-600"></i>
+              <span id="editLessonBannerText">جاري تعديل الحصة...</span>
+            </div>
+            <button type="button" onclick="cancelEditLesson()" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-extrabold transition">
+              ✕ إلغاء التعديل
+            </button>
+          </div>
+
+          <h2 id="lessonFormHeading" class="text-base sm:text-lg font-black text-slate-900 mb-1">📖 تسجيل حصة جديدة (بمرفقات متعددة: ملازم + فيديوهات + صور)</h2>
+          <p id="lessonFormSubheading" class="text-xs text-slate-500 mb-4">اختاري طفل أو أكتر لو أخدوا نفس الدرس سوا، وضيفي أي عدد من الملازم والأغاني جوه نفس الحصة.</p>
+
+          <form id="adminLessonForm" onsubmit="handleAddLesson(event)" class="space-y-4">
+            <input type="hidden" id="editingLessonId" value="" />
+
+            <div id="lessonStudentsPickerWrap">
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs sm:text-sm font-extrabold text-slate-700">الأبطال:</label>
+                <button type="button" onclick="toggleAllCheckboxes('lessonStudentsList')" class="text-xs font-extrabold text-sky-600 hover:underline">تحديد / إلغاء الكل</button>
+              </div>
+              <div id="lessonStudentsList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1">المادة</label>
+                <select id="lessonSubject" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-sm outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1">تاريخ الحصة</label>
+                <input type="date" id="lessonDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-sm outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1">عنوان الدرس</label>
+              <input type="text" id="lessonTitle" required placeholder="مثال: حرف الدال / Letter B Phonics / الجمع حتى 10" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-sky-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1">تفاصيل الدرس وملاحظاتك للأم</label>
+              <textarea id="lessonDetails" rows="3" placeholder="ملخص اللي اتشرح في الحصة وأي ملاحظة للأم..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-sky-500"></textarea>
+            </div>
+
+            <!-- Multi-Attachment Builder (Unlimited PDFs, Videos, Images & Links in 1 Lesson) -->
+            <div class="bg-sky-50/60 border border-sky-200 rounded-2xl p-4 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs sm:text-sm font-black text-sky-950">📎 مرفقات الحصة (ضيفي ملزمة أو اتنين، وفيديو أو أكتر في نفس الحصة!)</div>
+                <span id="lessonAttCountBadge" class="hidden text-[11px] font-black bg-sky-600 text-white px-2.5 py-0.5 rounded-full">0 مرفقات</span>
+              </div>
+
+              <!-- Current Draft Attachments List -->
+              <div id="lessonAttachmentsList" class="space-y-2"></div>
+
+              <!-- Quick File Upload Buttons (Multiple Files Supported!) -->
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">
+                  <i class="fa-solid fa-file-pdf"></i> ➕ إضافة ملف PDF (أو أكتر)
+                  <input type="file" id="lessonMultiPdfInput" accept="application/pdf,.pdf" multiple class="hidden" onchange="handleLessonMultiPdfPick(event)" />
+                </label>
+
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 border border-sky-300 text-sky-800 text-xs font-extrabold transition">
+                  <i class="fa-solid fa-camera"></i> ➕ إضافة صورة ورقة (أو أكتر)
+                  <input type="file" id="lessonMultiPhotoInput" accept="image/*" multiple class="hidden" onchange="handleLessonMultiPhotoPick(event)" />
+                </label>
+              </div>
+
+              <!-- Add YouTube Video Inline Row -->
+              <div class="bg-white/90 border border-red-200/80 rounded-xl p-2.5 space-y-2">
+                <div class="text-[11px] font-extrabold text-red-800">🎬 إضافة فيديو يوتيوب (أغنية الحرف / قصة / شرح)</div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input type="text" id="newLessonVidTitle" placeholder="اسم الفيديو (مثلاً: أغنية حرف الدال)" class="sm:w-2/5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-red-400" />
+                  <input type="url" id="newLessonVidUrl" placeholder="رابط اليوتيوب https://youtu.be/..." dir="ltr" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-red-400" />
+                  <button type="button" onclick="addLessonVideoAttachment()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shrink-0 transition">
+                    ➕ إضافة
+                  </button>
+                </div>
+              </div>
+
+              <!-- Add External Link (Google Drive Large PDF / Wordwall / Quiz Link) -->
+              <div class="bg-white/90 border border-indigo-200/80 rounded-xl p-2.5 space-y-2">
+                <div class="text-[11px] font-extrabold text-indigo-800">🔗 إضافة رابط خارجي (ملزمة كبيرة على Drive أو لعبة تفاعلية)</div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input type="text" id="newLessonLinkTitle" placeholder="اسم الرابط (مثلاً: ملزمة المراجعة الشاملة)" class="sm:w-2/5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-indigo-400" />
+                  <input type="url" id="newLessonLinkUrl" placeholder="https://drive.google.com/..." dir="ltr" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-indigo-400" />
+                  <button type="button" onclick="addLessonLinkAttachment()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shrink-0 transition">
+                    ➕ إضافة
+                  </button>
+                </div>
+              </div>
+
+              <p class="text-[11px] text-slate-500 font-semibold">💡 كل ملف PDF حتى 700 كيلوبايت بيتحفظ منفصل عشان الحصة تفضل خفيفة وتقدري ترفعي أكتر من ملزمة في نفس الحصة — وتقدري تعدّلي اسم أي مرفق مباشرة!</p>
+            </div>
+
+            <!-- New-Lesson-Only Options (Homework, Stars & Session Counter) -->
+            <div id="lessonNewOnlyFields" class="space-y-4">
+              <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-3">
+                <label class="inline-flex items-center gap-2 cursor-pointer font-extrabold text-sm text-amber-900">
+                  <input type="checkbox" id="includeHomeworkToggle" checked onchange="document.getElementById('homeworkFieldsBox').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-amber-600" />
+                  إضافة واجب مع هذا الدرس 📝
+                </label>
+                <div id="homeworkFieldsBox" class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-extrabold text-amber-900 mb-1">تفاصيل الواجب المطلوب</label>
+                    <input type="text" id="hwTitle" placeholder="مثال: كتابة حرف الدال صفحة 12 وتصوير الكراسة" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white text-sm font-semibold outline-none" />
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-extrabold text-amber-900 mb-1">آخر ميعاد للتسليم (اختياري)</label>
+                      <input type="date" id="hwDueDate" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-sm font-semibold outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-extrabold text-amber-900 mb-1">نجوم الحضور ⭐</label>
+                      <select id="lessonStars" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-sm font-bold outline-none">
+                        <option value="0">بدون نجوم إضافية</option>
+                        <option value="1" selected>+1 نجمة ⭐</option>
+                        <option value="2">+2 نجوم ⭐⭐</option>
+                        <option value="3">+3 نجوم ⭐⭐⭐</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-sky-50/70 border border-sky-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+                <label for="countSessionToggle" class="text-xs sm:text-sm font-extrabold text-sky-950 cursor-pointer flex items-center gap-2">
+                  <span>📊 احتساب هذه الحصة تلقائياً في عدّاد باقة كل طفل (+1)</span>
+                </label>
+                <label class="toggle-switch"><input type="checkbox" id="countSessionToggle" checked /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+
+            <button type="submit" id="lessonSubmitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-2xl shadow-md transition">
+              <i class="fa-solid fa-paper-plane ml-1"></i> حفظ الحصة وإرسالها لصفحة الأبطال
+            </button>
+          </form>
+
+          <div id="lessonWaNudgeBox" class="hidden mt-4 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-extrabold text-emerald-900">✅ تم نشر الحصة! ابعتي نغزة سريعة للأمهات على واتساب برابط الدرس:</div>
+            <div id="lessonWaNudgeButtons" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <h3 class="text-base font-black text-slate-900">📚 سجل الحصص المسجلة</h3>
+              <p class="text-[11px] text-slate-500 font-semibold">تقدري تضغطي «✏️ تعديل» على أي حصة قديمة عشان تزوّدي فيها ملزمة أو فيديو جديد.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="archiveStudentFilter" onchange="renderAdminLessonsArchive()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-700 outline-none">
+                <option value="all">كل الأبطال</option>
+              </select>
+              <select id="archiveSubjectFilter" onchange="renderAdminLessonsArchive()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-700 outline-none">
+                <option value="all">كل المواد</option>
+              </select>
+            </div>
+          </div>
+          <div id="adminLessonsArchive" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB GAMES: INTERACTIVE PLAYGROUND & TRACING BOARD ================= -->
+      <section id="tab-games" class="hidden space-y-5">
+        <div class="bg-white rounded-3xl border border-purple-200/80 p-4 sm:p-6 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 mb-1">🎮 ملعب الأبطال — إرسال ألعاب تفاعلية وسبورة منقّطة</h2>
+            <p class="text-xs text-slate-500 font-semibold">اختاري حرف أو رقم من البنك الجاهز وابعتي لعبة أو سبورة كتابة في 3 ثواني، والنتايج والنجوم بتتحسب أوتوماتيك!</p>
+          </div>
+
+          <!-- Target Students & Stars Reward -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label class="text-xs font-black text-slate-800">👥 إرسال التحدي لمين؟</label>
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-extrabold text-amber-800">⭐ مكافأة الفوز:</label>
+                <select id="gameStarsReward" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-xs font-black outline-none">
+                  <option value="1">+1 نجمة ⭐</option>
+                  <option value="2" selected>+2 نجوم ⭐⭐</option>
+                  <option value="3">+3 نجوم ⭐⭐⭐</option>
+                  <option value="5">+5 نجوم 🌟</option>
+                </select>
+              </div>
+            </div>
+            <div id="gameTargetStudentsList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Builder Mode Switcher -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" data-gmode="bank" onclick="switchGameBuilderMode('bank')" class="gmode-btn px-3 py-2.5 rounded-xl border-2 border-purple-500 bg-purple-50 text-purple-900 text-xs font-black transition">
+              ⚡ مولّد سريع من البنك الجاهز
+            </button>
+            <button type="button" data-gmode="trace" onclick="switchGameBuilderMode('trace')" class="gmode-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">
+              ✍️ سبورة كتابة منقّطة (مخصصة)
+            </button>
+            <button type="button" data-gmode="custom" onclick="switchGameBuilderMode('custom')" class="gmode-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">
+              🎨 إنشاء لعبة مخصصة لأي درس
+            </button>
+          </div>
+
+          <!-- MODE 1: SMART BANK GENERATOR -->
+          <div id="gameBuilder-bank" class="space-y-4">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-bcat="ar" onclick="selectBankCategory('ar')" class="bcat-btn px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold transition">📖 حروف عربي (أ – ي)</button>
+              <button type="button" data-bcat="en" onclick="selectBankCategory('en')" class="bcat-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">🔠 English (A – Z)</button>
+              <button type="button" data-bcat="ar_math" onclick="selectBankCategory('ar_math')" class="bcat-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">🔢 حساب عربي (١ – ٢٠)</button>
+              <button type="button" data-bcat="en_math" onclick="selectBankCategory('en_math')" class="bcat-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">📐 Math إنجليزي (1 – 20)</button>
+            </div>
+
+            <div id="bankItemsGrid" class="grid grid-cols-5 sm:grid-cols-7 md:grid-cols-10 gap-1.5"></div>
+
+            <div id="bankSelectedPreview" class="bg-purple-50/70 border border-purple-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-slate-700"></div>
+
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="block text-xs font-extrabold text-slate-700">اختاري نوع التحدي:</label>
+                <div id="gameQuestionCountWrap" class="flex items-center gap-2">
+                  <label for="gameQuestionCount" class="text-xs font-extrabold text-purple-800">📝 عدد الأسئلة:</label>
+                  <select id="gameQuestionCount" class="px-3 py-1.5 rounded-xl border border-purple-300 bg-purple-50 text-purple-950 text-xs font-black outline-none">
+                    <option value="3">3 أسئلة (سريع)</option>
+                    <option value="5" selected>5 أسئلة (ممتاز)</option>
+                    <option value="7">7 أسئلة (تحدي الأبطال)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" data-bgtype="quiz" onclick="selectBankGameType('quiz')" class="bgtype-btn px-3 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-xs font-black transition">🎯 تحدي الصور والأسئلة</button>
+                <button type="button" data-bgtype="match" onclick="selectBankGameType('match')" class="bgtype-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-extrabold transition">🧩 لعبة وصّل الصح (4 أزواج)</button>
+                <button type="button" data-bgtype="trace" onclick="selectBankGameType('trace')" class="bgtype-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-extrabold transition">✍️ تحدي الكتابة على السبورة المنقّطة</button>
+              </div>
+            </div>
+
+            <button type="button" onclick="publishBankChallenge()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-black py-3.5 rounded-2xl shadow-md transition">
+              🚀 توليد وإرسال التحدي لملعب الأبطال الآن
+            </button>
+          </div>
+
+          <!-- MODE 2: CUSTOM TRACING BOARD CHALLENGE -->
+          <form id="gameBuilder-trace" onsubmit="publishCustomTraceChallenge(event)" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">الحرف أو الكلمة أو الرقم المنقّط *</label>
+                <input type="text" id="traceTextInput" required placeholder="مثال: دُب / بَ / Cat / 12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-black outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">عنوان التحدي للطفل</label>
+                <input type="text" id="traceTitleInput" placeholder="مثال: اكتب كلمة دب بخط جميل 🐻" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">المادة</label>
+                <select id="traceSubjectSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">شكل سطور السبورة</label>
+                <select id="traceBgSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold outline-none">
+                  <option value="arabic-bg">📖 سطور عربي</option>
+                  <option value="english-bg">🔠 سطور إنجليزي</option>
+                  <option value="math-bg">🔢 مربعات حساب / ماث</option>
+                  <option value="white-bg">⬜ سبورة بيضاء سادة</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-3.5 rounded-2xl shadow-md transition">
+              ✍️ إرسال تحدي السبورة المنقّطة للأبطال
+            </button>
+          </form>
+
+          <!-- MODE 3: CUSTOM FREE-FORM QUIZ / MATCH BUILDER -->
+          <div id="gameBuilder-custom" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">عنوان اللعبة *</label>
+                <input type="text" id="customGameTitle" placeholder="مثال: تحدي الجمع السريع / مراجعة سورة الفاتحة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">المادة</label>
+                <select id="customGameSubjectSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold outline-none"></select>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="button" data-csub="quiz" onclick="switchCustomSubType('quiz')" class="csub-btn px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-extrabold transition">🎯 أسئلة اختيارات</button>
+              <button type="button" data-csub="match" onclick="switchCustomSubType('match')" class="csub-btn px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold transition">🧩 لعبة وصّل الصح</button>
+              <input type="hidden" id="customGameType" value="quiz" />
+            </div>
+
+            <!-- Custom Quiz Area -->
+            <div id="customQuizBuilderArea" class="bg-sky-50/60 border border-sky-200 rounded-2xl p-4 space-y-3">
+              <div id="customQuizDraftList" class="space-y-2"></div>
+              <input type="text" id="cqPrompt" placeholder="اكتبي السؤال هنا (مثال: كم ناتج 2 + 3 ؟)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold outline-none" />
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input type="text" id="cqOpt1" placeholder="الاختيار 1 (مثال: 5 ⭐)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none" />
+                <input type="text" id="cqOpt2" placeholder="الاختيار 2 (مثال: 4)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none" />
+                <input type="text" id="cqOpt3" placeholder="الاختيار 3 (اختياري)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none" />
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <label class="text-xs font-extrabold text-slate-700">الإجابة الصحيحة:</label>
+                  <select id="cqCorrectIdx" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none">
+                    <option value="0">الاختيار 1</option>
+                    <option value="1">الاختيار 2</option>
+                    <option value="2">الاختيار 3</option>
+                  </select>
+                </div>
+                <button type="button" onclick="addCustomQuizQuestion()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition">➕ إضافة السؤال للقائمة</button>
+              </div>
+            </div>
+
+            <!-- Custom Match Area -->
+            <div id="customMatchBuilderArea" class="hidden bg-purple-50/60 border border-purple-200 rounded-2xl p-4 space-y-3">
+              <div id="customMatchDraftList" class="space-y-2"></div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="cmLeft" placeholder="اليمين (مثال: 2 + 1)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none" />
+                <input type="text" id="cmRight" placeholder="الشمال (مثال: 3 🎈🎈🎈)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none" />
+                <button type="button" onclick="addCustomMatchPair()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold shrink-0 transition">➕ إضافة</button>
+              </div>
+            </div>
+
+            <button type="button" onclick="publishCustomGameChallenge()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-2xl shadow-md transition">
+              🚀 نشر اللعبة المخصصة للأبطال
+            </button>
+          </div>
+
+          <div id="gameWaNudgeBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-extrabold text-emerald-900">✅ التحدي نزل في ملعب الأبطال! ابعتي نغزة سريعة للأمهات على واتساب:</div>
+            <div id="gameWaNudgeButtons" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Published Challenges & Live Scores Feed -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <h3 class="text-base font-black text-slate-900 mb-3">🏆 التحديات المنشورة ونتائج الأبطال لايف</h3>
+          <div id="adminChallengesList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: RESOURCES / LIBRARY (الملازم والورق والفيديوهات) ================= -->
+      <section id="tab-resources" class="hidden space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 mb-1">📚 إضافة ملزمة أو ورقة تمرين أو فيديو</h2>
+            <p class="text-xs text-slate-500">ارفعي صورة ورقة من الموبايل، أو رابط ملزمة PDF، أو فيديو يوتيوب (هيشتغل جوه المنصة على طول!).</p>
+          </div>
+
+          <form id="adminResourceForm" onsubmit="handleAddResource(event)" class="space-y-4">
+            <!-- Resource Type -->
+            <div>
+              <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-2">نوع المحتوى</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectResType('worksheet')" data-rtype="worksheet" class="rtype-btn px-3 py-2.5 rounded-xl border-2 border-sky-500 bg-sky-50 text-sky-800 text-xs font-extrabold transition">📄 ورقة / صورة</button>
+                <button type="button" onclick="selectResType('pdf')" data-rtype="pdf" class="rtype-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">📚 ملزمة PDF</button>
+                <button type="button" onclick="selectResType('video')" data-rtype="video" class="rtype-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">🎬 رابط فيديو</button>
+              </div>
+              <input type="hidden" id="resType" value="worksheet" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">عنوان الملزمة / الورقة / الفيديو *</label>
+                <input type="text" id="resTitle" required placeholder="مثال: شيت تدريبات حرف الباء / أغنية الحروف" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">المادة</label>
+                <select id="resSubject" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold outline-none"></select>
+              </div>
+            </div>
+
+            <!-- Upload Photo for Worksheet -->
+            <div id="resPhotoUploadBox" class="border-2 border-dashed border-sky-300 bg-sky-50/50 rounded-2xl p-4 text-center space-y-2.5">
+              <div id="resPhotoPreviewBox" class="hidden">
+                <img id="resPhotoPreviewImg" src="" class="max-h-52 mx-auto rounded-xl shadow-sm border border-slate-200" />
+              </div>
+              <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+                <i class="fa-solid fa-camera"></i> صوّري أو اختاري ورقة التمرين من الموبايل
+                <input type="file" id="resPhotoInput" accept="image/*" class="hidden" onchange="handleResPhotoPick(event)" />
+              </label>
+              <input type="hidden" id="resImageData" value="" />
+              <p class="text-[11px] text-slate-500">الأم هتقدر تكبّر الورقة وتحفظها أو تطبعها بضغطة زر 📄</p>
+            </div>
+
+            <!-- Upload Direct PDF File for Library -->
+            <div id="resPdfUploadBox" class="hidden border-2 border-dashed border-rose-300 bg-rose-50/50 rounded-2xl p-4 text-center space-y-2.5">
+              <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+                <i class="fa-solid fa-file-pdf"></i> اختاري ملف الملزمة PDF من جهازك
+                <input type="file" id="resPdfInput" accept="application/pdf,.pdf" class="hidden" onchange="handleResPdfPick(event)" />
+              </label>
+              <input type="hidden" id="resPdfData" value="" />
+              <input type="hidden" id="resPdfName" value="" />
+              <div id="resPdfPreviewWrap" class="hidden flex items-center justify-between gap-2 bg-white border border-rose-200 rounded-xl px-3 py-2 max-w-md mx-auto">
+                <div class="flex items-center gap-2 min-w-0">
+                  <i class="fa-solid fa-file-pdf text-rose-600 text-lg shrink-0"></i>
+                  <span id="resPdfPreviewName" class="text-xs font-extrabold text-slate-800 truncate"></span>
+                </div>
+                <button type="button" onclick="clearResPdf()" class="text-xs font-extrabold text-rose-600 hover:underline shrink-0">إزالة</button>
+              </div>
+              <p class="text-[11px] text-slate-500">يدعم رفع ملفات PDF مباشرة حتى 650 كيلوبايت — ولو الملف أكبر حطي رابط Google Drive تحت 📄</p>
+            </div>
+
+            <!-- Link input (Video / PDF / Optional) -->
+            <div>
+              <label id="resUrlLabel" class="block text-xs font-extrabold text-slate-700 mb-1">رابط إضافي (اختياري لو هترفعي صورة الورقة فوق)</label>
+              <input type="url" id="resUrl" placeholder="اختياري" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-sky-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">ملاحظة أو شرح قصير للأم (اختياري)</label>
+              <textarea id="resDesc" rows="2" placeholder="مثال: اطبعي الورقة دي وخلي البطل يلون ويكتب بخط جميل..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-sky-500"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-2">تظهر لمين؟</label>
+              <div id="resTargetStudentsList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-black py-3.5 rounded-2xl shadow-md transition">
+              <i class="fa-solid fa-cloud-arrow-up ml-1"></i> نشر في مكتبة الملازم والفيديوهات
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <h3 class="text-base font-black text-slate-900 mb-3">📁 الملازم والفيديوهات المنشورة حالياً</h3>
+          <div id="adminResourcesList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: NOTIFICATIONS & SCHEDULE ================= -->
+      <section id="tab-notify" class="hidden space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900 mb-1">🔔 إرسال إشعار / تعديل ميعاد / اعتذار</h2>
+            <p class="text-xs text-slate-500">يصل فوراً لصفحة الطفل مع تحديث كارت الحصة الجاية تلقائياً.</p>
+          </div>
+
+          <form onsubmit="handleSendNotify(event)" class="space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs sm:text-sm font-extrabold text-slate-700">إرسال إلى:</label>
+                <button type="button" onclick="toggleAllCheckboxes('notifyStudentsList')" class="text-xs font-extrabold text-sky-600 hover:underline">تحديد / إلغاء الكل</button>
+              </div>
+              <div id="notifyStudentsList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-2">نوع الإشعار</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" onclick="selectNotifType('homework')" data-ntype="homework" class="ntype-btn px-3 py-2.5 rounded-xl border-2 border-sky-500 bg-sky-50 text-sky-800 text-xs font-extrabold transition">⏰ تذكير بالواجب</button>
+                <button type="button" onclick="selectNotifType('schedule')" data-ntype="schedule" class="ntype-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">📅 تغيير ميعاد</button>
+                <button type="button" onclick="selectNotifType('apology')" data-ntype="apology" class="ntype-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">🙏 اعتذار عن الحصة</button>
+                <button type="button" onclick="selectNotifType('star')" data-ntype="star" class="ntype-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold transition">⭐ تشجيع ونجوم</button>
+              </div>
+              <input type="hidden" id="notifyType" value="homework" />
+            </div>
+
+            <div id="scheduleFieldsBox" class="hidden bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-2">
+              <label class="block text-xs font-extrabold text-sky-900">ميعاد الحصة الجديد</label>
+              <input type="text" id="newSessionTime" placeholder="مثال: الاثنين الساعة 5:00 مساءً" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-300 bg-white text-sm font-bold outline-none" />
+            </div>
+
+            <div id="bonusStarsBox" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4">
+              <label class="block text-xs font-extrabold text-amber-900 mb-1">عدد النجوم التشجيعية</label>
+              <select id="notifyBonusStars" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-sm font-bold outline-none">
+                <option value="1">+1 نجمة ⭐</option>
+                <option value="2" selected>+2 نجوم ⭐⭐</option>
+                <option value="3">+3 نجوم ⭐⭐⭐</option>
+                <option value="5">+5 نجوم 🌟</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1">نص الرسالة</label>
+              <textarea id="notifyMessage" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-sky-500">أهلاً يا ماما، تذكير لطيف نخلص الواجب ونصوره على المنصة قبل الحصة الجاية 🌟</textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-black py-3.5 rounded-2xl shadow-md transition">
+              <i class="fa-solid fa-bell ml-1"></i> إرسال الإشعار الآن
+            </button>
+          </form>
+
+          <div id="waPingBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+            <p class="text-xs font-extrabold text-emerald-900 mb-2.5">✅ تم الإرسال على المنصة! لو حابة تبعتي نغزة سريعة على واتساب:</p>
+            <div id="waPingButtons" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <h3 class="text-base font-black text-slate-900 mb-3">📋 سجل الإشعارات المرسلة</h3>
+          <div id="adminNotifsLog" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 5: STUDENTS ================= -->
+      <section id="tab-students" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-black text-slate-900">👧👦 إدارة الأبطال المسجلين</h2>
+          <button onclick="openAdminStudentModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold transition">
+            <i class="fa-solid fa-plus ml-1"></i> إضافة بطل
+          </button>
+        </div>
+        <div id="adminStudentsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ================= TAB 6: BRANDING & FULL CUSTOMIZATION ================= -->
+      <section id="tab-branding" class="hidden bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+        <h2 class="text-base sm:text-lg font-black text-slate-900 mb-1">🎨 التحكم الكامل في الهوية واللوجو والشكل</h2>
+        <p class="text-xs text-slate-500 mb-5">أي تغيير تحفظيه هنا هيسمّع في نفس الثانية في صفحة الأمهات والأبطال!</p>
+
+        <form onsubmit="handleSaveBranding(event)" class="space-y-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div id="logoPreviewBox" class="w-20 h-20 rounded-2xl brand-gradient overflow-hidden flex items-center justify-center shadow-md shrink-0">
+              <i class="fa-solid fa-star text-white text-2xl"></i>
+            </div>
+            <div class="flex-1 text-center sm:text-right">
+              <h3 class="font-extrabold text-sm text-slate-900 mb-1">لوجو المنصة الرسمي</h3>
+              <p class="text-xs text-slate-500 mb-2.5">ارفعي أي لوجو تعملوه على Canva أو بالـ AI، وهيظهر في الهيدر فوراً.</p>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                <label class="cursor-pointer px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition">
+                  <i class="fa-solid fa-upload ml-1"></i> رفع لوجو جديد
+                  <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+                </label>
+                <button type="button" id="removeLogoBtn" onclick="removeLogo()" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold transition">
+                  إزالة اللوجو
+                </button>
+              </div>
+              <input type="hidden" id="setLogoData" value="" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم المنصة</label>
+              <input type="text" id="setSiteName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">الشعار النصي</label>
+              <input type="text" id="setSiteSlogan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم المعلمة</label>
+              <input type="text" id="setTeacherName" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-sky-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">عنوان البانر الترحيبي</label>
+              <input type="text" id="setHeroTitle" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">وصف البانر الترحيبي</label>
+              <input type="text" id="setHeroDesc" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-sky-500" />
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <h3 class="font-extrabold text-sm text-slate-900">🎨 ألوان المنصة</h3>
+            <div id="presetThemesContainer" class="flex flex-wrap gap-2"></div>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <label class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+                <input type="color" id="setPrimaryColor" oninput="window.applyThemeColors({primaryColor:this.value, secondaryColor:document.getElementById('setSecondaryColor').value})" class="w-9 h-9 rounded-lg cursor-pointer border-0" />
+                <span class="text-xs font-extrabold text-slate-700">اللون الأساسي</span>
+              </label>
+              <label class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+                <input type="color" id="setSecondaryColor" oninput="window.applyThemeColors({primaryColor:document.getElementById('setPrimaryColor').value, secondaryColor:this.value})" class="w-9 h-9 rounded-lg cursor-pointer border-0" />
+                <span class="text-xs font-extrabold text-slate-700">اللون الثانوي</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-amber-50/50 border border-amber-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm text-amber-950">💡 ركن نصيحة الأسبوع للأمهات</h3>
+              <label class="toggle-switch"><input type="checkbox" id="setShowWeeklyTip" /><span class="toggle-slider"></span></label>
+            </div>
+            <input type="text" id="setWeeklyTipTitle" placeholder="عنوان النصيحة" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-sm font-bold outline-none" />
+            <textarea id="setWeeklyTipText" rows="2" placeholder="اكتبي نصيحة الأسبوع هنا..." class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-sm outline-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-800">🏆 إظهار لوحة الشرف</span>
+              <label class="toggle-switch"><input type="checkbox" id="setShowHonorBoard" /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-800">🎨 إظهار السبورة للطلاب</span>
+              <label class="toggle-switch"><input type="checkbox" id="setShowWhiteboard" /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-800">📝 السماح بتسجيل طفل</span>
+              <label class="toggle-switch"><input type="checkbox" id="setAllowSelfRegister" /><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+              <h3 class="font-extrabold text-xs text-emerald-950">✅ إعدادات زرار التصحيح السريع «تم»</h3>
+              <input type="text" id="setDefaultApproveMsg" placeholder="الرد السريع الافتراضي" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-bold outline-none" />
+              <select id="setDefaultApproveStars" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-bold outline-none">
+                <option value="1">+1 نجمة افتراضياً ⭐</option>
+                <option value="2">+2 نجوم افتراضياً ⭐⭐</option>
+                <option value="3">+3 نجوم افتراضياً ⭐⭐⭐</option>
+                <option value="5">+5 نجوم افتراضياً 🌟</option>
+              </select>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+              <h3 class="font-extrabold text-xs text-slate-800">📱 روابط التواصل (اختياري)</h3>
+              <input type="tel" id="setWhatsapp" placeholder="رقم واتساب المعلمة" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none" />
+              <input type="url" id="setFacebook" placeholder="رابط صفحة فيسبوك" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none" />
+              <input type="url" id="setYoutube" placeholder="رابط قناة يوتيوب" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold outline-none" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-black py-3.5 rounded-2xl shadow-lg transition">
+            💾 حفظ وتطبيق كل الإعدادات الآن
+          </button>
+        </form>
+      </section>
+
+      <!-- ================= TAB 7: SUBJECTS, SECURITY & BACKUP ================= -->
+      <section id="tab-system" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">📚 إدارة المواد الدراسية</h2>
+            <p class="text-xs text-slate-500">ضيفي أو احذفي أي مادة وهتتحدث في شاشة التسجيل والدروس والملازم فوراً.</p>
+          </div>
+          <div id="subjectsManagerList" class="space-y-2"></div>
+          <form onsubmit="handleAddSubject(event)" class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+            <input type="text" id="newSubName" required placeholder="اسم المادة (مثال: رسم / Science)" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none" />
+            <input type="text" id="newSubIcon" placeholder="🎨" value="📘" class="w-14 text-center px-2 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            <select id="newSubColor" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none">
+              <option value="sky">أزرق</option>
+              <option value="emerald">أخضر</option>
+              <option value="purple">بنفسجي</option>
+              <option value="amber">أصفر</option>
+              <option value="rose">وردي</option>
+              <option value="orange">برتقالي</option>
+              <option value="teal">تركواز</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black">➕ إضافة</button>
+          </form>
+        </div>
+
+        <div class="space-y-5">
+          <div class="bg-white rounded-3xl border border-purple-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base sm:text-lg font-black text-slate-900">🔒 قفل خصوصية صفحات الأبطال</h2>
+                <p class="text-xs text-slate-500">عند التفعيل، كل أم تدخل صفحة ابنها بس بالكود السري (4 أرقام) — مثالي لما العدد يكبر أو عند البيع للمعلمات.</p>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="setRequireChildPin" onchange="toggleRequireChildPin(this.checked)" /><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-l from-indigo-50 to-purple-50 rounded-3xl border border-indigo-200 p-4 sm:p-5 shadow-sm space-y-2.5">
+            <h2 class="text-base font-black text-indigo-950">✨ رابط النسخة التجريبية للعرض (Demo)</h2>
+            <p class="text-xs text-indigo-800/80 font-semibold">حطي الرابط ده على Webify Solutions أو فيسبوك — أي حد هيدخل يتفرج ويجرّب بحرية من غير ما يلمس بياناتك الحقيقية!</p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" onclick="copyDemoShowcaseLink()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
+                📋 نسخ رابط العرض (Demo)
+              </button>
+              <a href="index.html?demo=1" target="_blank" class="px-4 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-50 text-xs font-extrabold transition">
+                👁️ فتح النسخة التجريبية
+              </a>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-sky-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base sm:text-lg font-black text-slate-900">✈️ تنبيهات تليجرام الفورية</h2>
+                <p class="text-xs text-slate-500">توصلك رسالة فورية على تليجرام أول ما أم تسجّل طفل جديد أو ترفع صورة واجب.</p>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="setTelegramAlerts" onchange="toggleTelegramAlerts(this.checked)" checked /><span class="toggle-slider"></span></label>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" id="testTgBtn" onclick="testTelegramAlert()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition">
+                <i class="fa-brands fa-telegram ml-1"></i> تجربة إرسال تنبيه الآن
+              </button>
+              <span id="testTgStatus" class="text-[11px] font-bold text-slate-500"></span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <h2 class="text-base sm:text-lg font-black text-slate-900">🔐 الرقم السري للوحة التحكم</h2>
+            <p class="text-xs text-slate-500">غيّري الرقم السري الافتراضي (1234) لأي رقم يخصك.</p>
+            <form onsubmit="handleChangePin(event)" class="flex gap-2">
+              <input type="password" id="newAdminPin" inputmode="numeric" required placeholder="الرقم السري الجديد (4 أرقام+)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black">تحديث</button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <h2 class="text-base sm:text-lg font-black text-slate-900">💾 النسخ الاحتياطي والبيانات</h2>
+            <p class="text-xs text-slate-500">احفظي نسخة كاملة من كل الطلاب والدروس والملازم والإعدادات على جهازك.</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="downloadBackup()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition">
+                <i class="fa-solid fa-download ml-1"></i> تحميل نسخة
+              </button>
+              <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold transition">
+                <i class="fa-solid fa-upload ml-1"></i> استعادة نسخة
+                <input type="file" accept=".json" class="hidden" onchange="handleImportBackup(event)" />
+              </label>
+              <button onclick="handleResetDemo()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">
+                إعادة ضبط
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= MOBILE BOTTOM NAVIGATION BAR (ADMIN) ================= -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_15px_rgba(0,0,0,0.06)] px-1 py-2 flex items-center justify-around">
+      <button onclick="switchAdminTab('review')" data-tab="review" class="admin-mob-btn mobile-nav-item active relative flex flex-col items-center gap-0.5 text-slate-500 text-[10px] font-extrabold px-2 py-1">
+        <i class="fa-solid fa-check-double text-base"></i>
+        <span>الواجبات</span>
+        <span id="mobReviewBadge" class="hidden absolute -top-1 left-1 bg-rose-500 text-white text-[9px] font-black px-1.5 rounded-full">0</span>
+      </button>
+      <button onclick="switchAdminTab('lessons')" data-tab="lessons" class="admin-mob-btn mobile-nav-item flex flex-col items-center gap-0.5 text-slate-500 text-[10px] font-extrabold px-2 py-1">
+        <i class="fa-solid fa-book-medical text-base"></i>
+        <span>الحصص</span>
+      </button>
+      <button onclick="switchAdminTab('resources')" data-tab="resources" class="admin-mob-btn mobile-nav-item flex flex-col items-center gap-0.5 text-slate-500 text-[10px] font-extrabold px-2 py-1">
+        <i class="fa-solid fa-folder-plus text-base"></i>
+        <span>الملازم</span>
+      </button>
+      <button onclick="switchAdminTab('notify')" data-tab="notify" class="admin-mob-btn mobile-nav-item flex flex-col items-center gap-0.5 text-slate-500 text-[10px] font-extrabold px-2 py-1">
+        <i class="fa-solid fa-bullhorn text-base"></i>
+        <span>إشعارات</span>
+      </button>
+      <button onclick="switchAdminTab('games')" data-tab="games" class="admin-mob-btn mobile-nav-item flex flex-col items-center gap-0.5 text-purple-600 text-[10px] font-extrabold px-2 py-1">
+        <i class="fa-solid fa-gamepad text-base"></i>
+        <span>الألعاب</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT STUDENT FROM ADMIN ================= -->
+  <div id="adminStudentModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full sm:max-w-md max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl relative">
+      <button onclick="closeModal('adminStudentModal')" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-black">✕</button>
+      <h2 id="aStudentModalTitle" class="text-xl font-black text-slate-900 mb-4">إضافة بطل جديد 🌟</h2>
+
+      <form id="adminStudentForm" onsubmit="handleAdminSaveStudent(event)" class="space-y-4">
+        <input type="hidden" id="aEditStudentId" value="" />
+        <div class="flex flex-col items-center gap-2">
+          <div id="aStudentPhotoPreview" class="w-20 h-20 rounded-full bg-sky-100 border-4 border-sky-200 overflow-hidden flex items-center justify-center text-sky-600 text-2xl font-black">
+            <i class="fa-solid fa-child-reaching"></i>
+          </div>
+          <label class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-extrabold border border-sky-200">
+            <i class="fa-solid fa-camera ml-1"></i> صورة الطفل
+            <input type="file" accept="image/*" class="hidden" onchange="handleAdminStudentPhoto(event)" />
+          </label>
+          <input type="hidden" id="aStudentPhotoData" value="" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم البطل *</label>
+            <input type="text" id="aStName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">السن *</label>
+            <input type="number" id="aStAge" required min="2" max="15" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم الأم *</label>
+            <input type="text" id="aStMomName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">واتساب الأم</label>
+            <input type="tel" id="aStMomPhone" placeholder="010xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">ميعاد الحصة الجاية</label>
+          <input type="text" id="aStNextSession" placeholder="مثال: السبت الساعة 4:00 عصراً" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold outline-none" />
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+          <label class="block text-xs font-extrabold text-slate-800 mb-2">المواد *</label>
+          <div id="aStudentSubjectsBox" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Session Package Counter (Admin Only) -->
+        <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-xs font-black text-sky-950">📊 عدّاد الحصص والاشتراك الشهري (للمعلمة فقط)</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-extrabold text-slate-700 mb-1">إجمالي حصص الباقة</label>
+              <input type="number" id="aStPkgTotal" min="0" max="60" value="8" placeholder="8 (أو 0 لمفتوح)" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm font-bold outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-extrabold text-slate-700 mb-1">الحصص المحضورة حالياً</label>
+              <input type="number" id="aStSessionsUsed" min="0" max="100" value="0" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-sm font-bold outline-none" />
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500 font-semibold">اكتبي 0 في إجمالي الباقة لو حابة العدّاد يحسب الحضور بس بدون حد أقصى.</p>
+        </div>
+
+        <!-- Optional Child Privacy PIN -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <label for="aStAccessPin" class="block text-xs font-black text-slate-800">🔑 كود دخول صفحة البطل (اختياري)</label>
+            <p class="text-[10px] text-slate-500 font-semibold">يُستخدم فقط لو شغّلتِ قفل الخصوصية من تاب «المواد والأمان».</p>
+          </div>
+          <input type="text" id="aStAccessPin" inputmode="numeric" maxlength="6" placeholder="1234" class="w-24 text-center tracking-widest px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-black outline-none shrink-0" />
+        </div>
+
+        <!-- Private Teacher Notebook (Admin Only — Never shown to parents) -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-1.5">
+          <label for="aStPrivateNotes" class="block text-xs font-black text-amber-950">🔒 مفكرتك السرية عن البطل (لا تظهر للأم نهائياً)</label>
+          <textarea id="aStPrivateNotes" rows="2" placeholder="مثال: بيتلبخ بين الدال والذال — نراجعهم الحصة الجاية..." class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs sm:text-sm outline-none focus:border-amber-500"></textarea>
+        </div>
+
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-2xl shadow-md">
+          💾 حفظ البيانات
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: AUTO CERTIFICATE GENERATOR ================= -->
+  <div id="certificateModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl relative space-y-4">
+      <button onclick="closeModal('certificateModal')" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-black">✕</button>
+      <div>
+        <h2 class="text-lg sm:text-xl font-black text-slate-900">🏆 شهادة تقدير فورية للبطل</h2>
+        <p class="text-xs text-slate-500 font-semibold">تقدري تعدّلي العبارة فوق الشهادة وتنزّليها كصورة جاهزة للإرسال على واتساب!</p>
+      </div>
+
+      <input type="hidden" id="certStudentId" value="" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">عنوان الشهادة</label>
+          <input type="text" id="certTitleInput" value="شهادة تقدير وتفوق" oninput="renderCertificateCanvas()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">سبب التقدير / الإنجاز</label>
+          <input type="text" id="certReasonInput" oninput="renderCertificateCanvas()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none focus:border-amber-500" />
+        </div>
+      </div>
+
+      <div class="bg-slate-100 rounded-2xl p-2 sm:p-3 border border-slate-200 flex items-center justify-center">
+        <canvas id="certCanvas" width="1200" height="850" class="w-full h-auto rounded-xl shadow-lg bg-white"></canvas>
+      </div>
+
+      <div class="flex flex-wrap gap-2.5">
+        <button type="button" onclick="downloadCertificatePng()" class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-3 px-4 rounded-2xl shadow-md transition">
+          <i class="fa-solid fa-download"></i> تحميل الشهادة (صورة PNG)
+        </button>
+        <button type="button" id="certWaBtn" onclick="openCertMomWhatsApp()" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-5 rounded-2xl shadow-md transition">
+          <i class="fa-brands fa-whatsapp text-lg"></i> فتح واتساب الأم
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular Scripts -->
+  <script src="js/db.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
